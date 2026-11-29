@@ -6,6 +6,9 @@ Plan a full or single-range HTTP response against a known representation size. T
 
 An inclusive last byte becomes a read length with a plus one. Handle suffixes, empty resources and unsatisfied offsets explicitly. [IETF RFC 9110, byte ranges](https://www.rfc-editor.org/rfc/rfc9110.html#section-14.1.2)
 
+<!-- blyx-repository-traffic -->
+[![GitHub views, clones, stars and forks for blyx-kinglet](https://raw.githubusercontent.com/Rahulchaube1/blyxxxx/refs/heads/codex/github-traffic/cards/blyx-kinglet.svg)](https://github.com/Rahulchaube1/blyxxxx/blob/codex/github-traffic/README.md#blyx-kinglet)
+
 ## Checkpoint slices across shard boundaries
 
 Map a checkpoint tensor slice to exact, shard-local byte ranges for storage or HTTP range readers. [Commands and worked example](https://github.com/Rahulchaube1/blyx-kinglet/blob/v0.2.0/SCALE.md) · [Measurements and source data](https://www.blyx-lang.space/articles/training-in-factors)
