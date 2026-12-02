@@ -26,6 +26,8 @@ jobs:
         run: |
           mkdir -p stage dist
           blyxc build project.blyx -o stage/${{ matrix.file }}
+          runtime_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
+          test "$(stage/${{ matrix.file }} --version)" = "kinglet $runtime_version"
           cp *.blyx Blyx.toml README.md SCALE.md LICENSE-* stage/
           if [[ -d fixtures ]]; then cp -r fixtures stage/; fi
           cd stage
