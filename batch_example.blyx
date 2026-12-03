@@ -1,0 +1,7 @@
+use batch;
+
+fn main() {
+    println!(kinglet_batch_header());
+    println!(kinglet_batch_record("100.0\t1.0\t90.0\t200.0"));
+    println!(kinglet_batch_record("100.0\t2.0\t12.0\t-1.0"));
+}

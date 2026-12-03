@@ -1,0 +1,33 @@
+use std::cli;
+use std::text;
+use std::buffer;
+use kinglet;
+
+pub fn kinglet_batch_header() -> str { "size\tmode\tfirst\tlast" }
+
+// A leading zero marks success. Nonzero status identifies a recoverable input problem.
+pub fn kinglet_batch_record(row: str) -> vector {
+    let fields = text_split(row, "\t");
+    if args_len(fields) != 4 { return [-1]; }
+    let raw_size = text_trim(args_at(fields, 0));
+    if !text_is_number(raw_size) { return [1]; }
+    let size = text_number(raw_size);
+    let raw_mode = text_trim(args_at(fields, 1));
+    if !text_is_number(raw_mode) { return [2]; }
+    let mode = text_number(raw_mode);
+    let raw_first = text_trim(args_at(fields, 2));
+    if !text_is_number(raw_first) { return [3]; }
+    let first = text_number(raw_first);
+    let raw_last = text_trim(args_at(fields, 3));
+    if !text_is_number(raw_last) { return [4]; }
+    let last = text_number(raw_last);
+    let result = kinglet_respond(size, mode, first, last);
+    if len(result) == 0 { return [-2]; }
+    let mut receipt = buffer_fill(len(result) + 1, 0.0);
+    let mut i = 0;
+    while i < len(result) {
+        receipt = buffer_set(receipt, i + 1, at(result, i));
+        i += 1;
+    }
+    receipt
+}

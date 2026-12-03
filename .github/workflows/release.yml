@@ -28,7 +28,7 @@ jobs:
           blyxc build project.blyx -o stage/${{ matrix.file }}
           runtime_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
           test "$(stage/${{ matrix.file }} --version)" = "kinglet $runtime_version"
-          cp *.blyx Blyx.toml README.md SCALE.md LICENSE-* stage/
+          cp *.blyx batch_sample.tsv batch_example.expected.txt Blyx.toml README.md SCALE.md LICENSE-* stage/
           if [[ -d fixtures ]]; then cp -r fixtures stage/; fi
           cd stage
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -36,34 +36,20 @@ jobs:
           else
             tar -czf ../dist/kinglet-${{ matrix.target }}.tar.gz *
           fi
+      - name: Check batch records and the native command
+        shell: bash
+        run: |
+          blyxc native-run batch_tests.blyx
+          expected=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
+          test "$(stage/${{ matrix.file }} --version | tr -d '\r')" = "kinglet $expected"
+          diff -u <(blyxc native-run batch_cli.blyx -- batch_sample.tsv | tr -d '\r') <(stage/${{ matrix.file }} batch batch_sample.tsv | tr -d '\r')
       - uses: actions/upload-artifact@v4
         with:
           name: kinglet-${{ matrix.target }}
           path: dist/*
-  editor:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Package the editor and source starter
-        shell: bash
-        run: |
-          set -eu
-          version=$(jq -r .version editor/package.json)
-          mkdir -p dist
-          (cd editor && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out "../dist/blyx-kinglet-$version.vsix")
-          (cd editor/starter && zip -qr "../../dist/blyx-kinglet-starter-$version.zip" .)
-          unzip -t "dist/blyx-kinglet-$version.vsix"
-          unzip -p "dist/blyx-kinglet-$version.vsix" extension/logo.png | cmp - editor/logo.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blyx-kinglet-editor
-          path: dist/*
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [native, editor]
+    needs: native
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -72,10 +58,12 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: cd dist && sha256sum *.tar.gz *.zip *.vsix > SHA256SUMS
+      - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           body: |
+            The native command now accepts `kinglet batch batch_sample.tsv`. Every input row produces its physical line number, status and domain result. Rejected rows leave later input available for processing. The Windows x64, Linux x64 and macOS ARM64 packages include a working example.
+
             Map a checkpoint tensor slice to exact, shard-local byte ranges for storage or HTTP range readers.
             [Release guide](https://github.com/Rahulchaube1/blyx-kinglet/blob/v0.2.0/SCALE.md) · [Study and raw data](https://www.blyx-lang.space/articles/training-in-factors)

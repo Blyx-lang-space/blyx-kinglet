@@ -1,3 +1,4 @@
+use batch_file;
 use std::cli;
 use console;
 use scale_cli;
@@ -5,9 +6,14 @@ use kinglet;
 
 fn main() {
     let argv = cli_args();
+    if args_len(argv) > 0 && args_at(argv, 0) == "batch" {
+        if args_len(argv) != 2 { stderr_line("Usage: kinglet batch FILE.tsv"); process_exit(2); }
+        process_exit(kinglet_batch_file(args_at(argv, 1)));
+    }
     if scale_command(argv) { return; }
     let count = args_len(argv);
     if count == 1 && args_at(argv, 0) == "--help" {
+        println!("kinglet batch FILE.tsv");
         println!("Plan a full or single-range HTTP response against a known representation size.");
         println!("range PARAMS BYTES SHARD_ELEMENTS FIRST COUNT PART");
         println!("Usage: kinglet size mode first last");
