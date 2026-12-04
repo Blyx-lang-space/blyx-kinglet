@@ -130,3 +130,10 @@ Import `vendor::kinglet::batch` and call `kinglet_batch_record(row)` to apply `k
 To process a UTF-8 file, run `blyxc native-run vendor/kinglet/batch_cli.blyx -- vendor/kinglet/batch_sample.tsv` from the extracted Nest package. The first line must match `kinglet_batch_header()`. Every following physical line produces its line number, status and any output fields. The command continues past rejected rows, then exits with 0 for success, 1 for row errors, or 2 for an incorrect header or missing file. It reads one file into memory.
 
 The packaged native executable also accepts `kinglet batch FILE.tsv`.
+
+<!-- blyx-window-api -->
+## Read named TSV columns
+
+The batch command also accepts a wider table with the required columns in any order. For this operation include `size, mode, first, last`. Extra fields such as a trace identifier are ignored. Missing or repeated required column names reject the header. A row with a different physical field count receives status −1, and subsequent rows still run. Field-specific errors use the original operation's parameter order.
+
+For imports, call `kinglet_bind_columns(header)` once and pass the result to `kinglet_bound_record(binding, row)` from `vendor::kinglet::window`. An empty binding signals an invalid header. Run `blyxc native-run vendor/kinglet/batch_cli.blyx -- vendor/kinglet/window_sample.tsv` to try a reordered export.

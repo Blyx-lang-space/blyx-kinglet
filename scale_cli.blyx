@@ -19,7 +19,7 @@ fn scale_need(ok: bool) { if !ok { stderr_line("Invalid arguments. See --help");
 pub fn scale_command(argv: arglist) -> bool {
     if args_len(argv) == 0 { return false; }
     let cmd = args_at(argv,0);
-    if cmd == "--version" { println!("kinglet 0.3.0"); return true; }
+    if cmd == "--version" { println!("kinglet 0.4.0"); return true; }
     if cmd != "range" { return false; }
     scale_need(args_len(argv) == 7);
     let total = scale_uint(args_at(argv,1)); let bytes = scale_uint(args_at(argv,2)); let shard = scale_uint(args_at(argv,3)); let first = scale_uint(args_at(argv,4)); let count = scale_uint(args_at(argv,5)); let part = scale_uint(args_at(argv,6));

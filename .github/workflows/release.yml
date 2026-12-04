@@ -28,7 +28,7 @@ jobs:
           blyxc build project.blyx -o stage/${{ matrix.file }}
           runtime_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
           test "$(stage/${{ matrix.file }} --version)" = "kinglet $runtime_version"
-          cp *.blyx batch_sample.tsv batch_example.expected.txt Blyx.toml README.md SCALE.md LICENSE-* stage/
+          cp *.blyx batch_sample.tsv batch_example.expected.txt window_sample.tsv window_example.expected.txt Blyx.toml README.md SCALE.md LICENSE-* stage/
           if [[ -d fixtures ]]; then cp -r fixtures stage/; fi
           cd stage
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -39,10 +39,12 @@ jobs:
       - name: Check batch records and the native command
         shell: bash
         run: |
+          blyxc native-run window_tests.blyx
           blyxc native-run batch_tests.blyx
           expected=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
           test "$(stage/${{ matrix.file }} --version | tr -d '\r')" = "kinglet $expected"
           diff -u <(blyxc native-run batch_cli.blyx -- batch_sample.tsv | tr -d '\r') <(stage/${{ matrix.file }} batch batch_sample.tsv | tr -d '\r')
+          diff -u <(stage/${{ matrix.file }} batch batch_sample.tsv | tr -d '\r') <(stage/${{ matrix.file }} batch window_sample.tsv | tr -d '\r')
       - uses: actions/upload-artifact@v4
         with:
           name: kinglet-${{ matrix.target }}
@@ -63,7 +65,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            The native command now accepts `kinglet batch batch_sample.tsv`. Every input row produces its physical line number, status and domain result. Rejected rows leave later input available for processing. The Windows x64, Linux x64 and macOS ARM64 packages include a working example.
+            The Kinglet batch command now reads wider TSV exports with named columns in any order. Missing or duplicate required fields reject the header, and row-level diagnostics retain their physical line numbers. The three native downloads include a reordered working example.
 
             Map a checkpoint tensor slice to exact, shard-local byte ranges for storage or HTTP range readers.
             [Release guide](https://github.com/Rahulchaube1/blyx-kinglet/blob/v0.2.0/SCALE.md) · [Study and raw data](https://www.blyx-lang.space/articles/training-in-factors)
