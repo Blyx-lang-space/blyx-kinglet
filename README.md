@@ -137,3 +137,7 @@ The packaged native executable also accepts `kinglet batch FILE.tsv`.
 The batch command also accepts a wider table with the required columns in any order. For this operation include `size, mode, first, last`. Extra fields such as a trace identifier are ignored. Missing or repeated required column names reject the header. A row with a different physical field count receives status −1, and subsequent rows still run. Field-specific errors use the original operation's parameter order.
 
 For imports, call `kinglet_bind_columns(header)` once and pass the result to `kinglet_bound_record(binding, row)` from `vendor::kinglet::window`. An empty binding signals an invalid header. Run `blyxc native-run vendor/kinglet/batch_cli.blyx -- vendor/kinglet/window_sample.tsv` to try a reordered export.
+
+## Import UTF-8 spreadsheet exports
+
+The TSV reader now accepts a UTF-8 byte order mark at the start of the header, including spreadsheet exports with reordered columns. Column names and row data retain their original contents.

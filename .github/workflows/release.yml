@@ -65,7 +65,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            The Kinglet batch command now reads wider TSV exports with named columns in any order. Missing or duplicate required fields reject the header, and row-level diagnostics retain their physical line numbers. The three native downloads include a reordered working example.
+            The TSV reader now accepts a UTF-8 byte order mark at the start of the header, including spreadsheet exports with reordered columns. Column names and row data retain their original contents.
 
             Map a checkpoint tensor slice to exact, shard-local byte ranges for storage or HTTP range readers.
             [Release guide](https://github.com/Rahulchaube1/blyx-kinglet/blob/v0.2.0/SCALE.md) · [Study and raw data](https://www.blyx-lang.space/articles/training-in-factors)
